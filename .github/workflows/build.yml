@@ -10,8 +10,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Inspect container
+        run: |
+          docker run --rm free60/libxenon:latest sh -c 'echo "PATH=$PATH"; ls /usr/local/xenon /usr/local/xenon/bin | head -40' || true
+
       - name: Build inside the libxenon container
-        run: docker run --rm -v "$PWD":/app -w /app free60/libxenon:latest make
+        run: |
+          docker run --rm -v "$PWD":/app -w /app \
+            -e DEVKITXENON=/usr/local/xenon \
+            -e PATH=/usr/local/xenon/bin:/usr/local/xenon/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+            free60/libxenon:latest make
 
       - name: Upload result
         uses: actions/upload-artifact@v4
